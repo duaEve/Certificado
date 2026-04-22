@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Certificados - Facultad Politécnica</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #b38896;
+            --gold-color: #d4af37;
+            --bg-color: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 40px;
+            padding: 50px;
+            margin: 0;
+        }
+
+        /* Contenedor del Formulario */
+        .sidebar {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 300px;
+        }
+
+        .sidebar h2 {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        button {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background-color: #966d7a;
+        }
+
+        /* Estilo del Certificado */
+        #certificate-container {
+            background: white;
+            width: 800px;
+            height: 560px;
+            padding: 40px;
+            box-sizing: border-box;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            background-color: #fffdf5; /* Color crema suave */
+        }
+
+        .border-outer {
+            border: 4px double var(--gold-color);
+            height: 100%;
+            padding: 10px;
+            box-sizing: border-box;
+        }
+
+        .border-inner {
+            border: 2px solid var(--gold-color);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .header-univ {
+            color: var(--gold-color);
+            font-weight: bold;
+            letter-spacing: 2px;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-family: 'Georgia', serif;
+            font-size: 3.5rem;
+            margin: 0;
+            color: #1a1a1a;
+        }
+
+        .sub-text {
+            font-style: italic;
+            color: #555;
+            margin: 20px 0;
+            font-size: 1.1rem;
+        }
+
+        #display-name {
+            font-family: 'Cursive', 'Brush Script MT', serif;
+            font-size: 4rem;
+            color: var(--gold-color);
+            margin: 10px 0;
+        }
+
+        .description {
+            font-size: 1rem;
+            color: #333;
+            max-width: 80%;
+            line-height: 1.5;
+        }
+
+        #display-course {
+            font-size: 2rem;
+            color: var(--primary-color);
+            font-weight: bold;
+            margin-top: 15px;
+        }
+
+        .footer-cert {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            margin-top: 50px;
+            padding: 0 50px;
+            font-size: 0.9rem;
+        }
+
+        .signature-line {
+            border-top: 1px solid #333;
+            width: 200px;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>Crear Certificado</h2>
+        <div class="form-group">
+            <input type="text" id="input-name" placeholder="Nombre completo del Alumno" oninput="updateCert()">
+        </div>
+        <div class="form-group">
+            <input type="text" id="input-course" placeholder="Nombre del Curso / Evento" oninput="updateCert()">
+        </div>
+        <div class="form-group">
+            <input type="date" id="input-date" oninput="updateCert()">
+        </div>
+        <button onclick="downloadPDF()">
+            <span>🖨️</span> Generar PDF Institucional
+        </button>
+    </div>
+
+    <div id="certificate-container">
+        <div class="border-outer">
+            <div class="border-inner">
+                <div class="header-univ">UNES - FACULTAD POLITÉCNICA</div>
+                <h1>Mención Honorífica</h1>
+                
+                <p class="sub-text">Por el cumplimiento de méritos académicos se otorga el presente a:</p>
+                
+                <div id="display-name">Nombre Completo</div>
+                
+                <p class="description">
+                    En reconocimiento a su ejemplar desempeño y dedicación demostrado en el Curso de Especialización de:
+                </p>
+                
+                <div id="display-course">Título del Curso o Capacitación</div>
+
+                <div class="footer-cert">
+                    <div>Emitido el: <span id="display-date">--/--/----</span></div>
+                    <div>
+                        <div class="signature-line"></div>
+                        Dirección Académica
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Función para actualizar el certificado en tiempo real
+        function updateCert() {
+            const name = document.getElementById('input-name').value;
+            const course = document.getElementById('input-course').value;
+            const date = document.getElementById('input-date').value;
+
+            document.getElementById('display-name').innerText = name || "Nombre Completo";
+            document.getElementById('display-course').innerText = course || "Título del Curso o Capacitación";
+            document.getElementById('display-date').innerText = date || "--/--/----";
+        }
+
+        // Función para descargar el PDF
+        function downloadPDF() {
+            const element = document.getElementById('certificate-container');
+            const name = document.getElementById('input-name').value || "certificado";
+            
+            const opt = {
+                margin: 0,
+                filename: `Certificado_${name}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { unit: 'px', format: [800, 560], orientation: 'landscape' }
+            };
+
+            html2pdf().set(opt).from(element).save();
+        }
+    </script>
+</body>
+</html>
